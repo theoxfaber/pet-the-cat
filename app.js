@@ -2905,6 +2905,8 @@ function tailContact(t,load){
 return {u:t.ru,v:t.rv,zone:'tail',pressure:load*.74,dx:vx,dy:vy,
 axisX:t.tx,axisY:t.ty,length:.029,width:t.radius*.76,pads:[]};
 }
+const tailEggEl=document.getElementById('tail-egg');
+let tailPullCount=0,tailPullArmed=false,tailEggTimer=0;
 function paint(dt){
 const {width:w,height:h,dpr}=view;
 view.reduced=reducedMotion();
@@ -2913,6 +2915,16 @@ const x=view.x+view.w*pad.u,y=view.y+view.h*pad.v;
 const edgeYaw=.45*smooth(clamp((x/w-.75)/.19));
 const motionX=Math.tanh(4.6*vx),motionY=Math.tanh(3.9*vy);
 const tail=cat.tail;
+if(!tail.stroke){tailPullArmed=true;}
+else if(tailPullArmed&&tail.amount>.25){
+tailPullArmed=false;
+tailPullCount++;
+if(tailEggEl&&(tailPullCount===2||(tailPullCount>2&&(tailPullCount-2)%3===0))){
+tailEggEl.classList.add('show');
+clearTimeout(tailEggTimer);
+tailEggTimer=setTimeout(()=>tailEggEl.classList.remove('show'),3200);
+}
+}
 const onBody=touching&&area!=='tail'&&!tail.stroke;
 const pose={x,y,pad,coat:onBody?cat:null,dt,pressure,load:cat.state.load,lift:cat.state.lift,depth:onBody?cat.tip.depth:0,altitude,rest,tuck,
 angle:edgeYaw+.17*motionX-.058*motionY,motionX,motionY};
