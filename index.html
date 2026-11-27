@@ -1,0 +1,216 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#fbf5ec">
+<title>hey, so… i think you like cats</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%90%B1%3C/text%3E%3C/svg%3E">
+<style>
+  :root { --bg:#fbf5ec; --ink:#453327; --soft:#a08a78; --pink:#f4a6b8; --fur:#f2b880; --fur-dark:#d98f52; }
+  * { box-sizing: border-box; }
+  html, body { margin:0; height:100%; }
+  body {
+    background: var(--bg); color: var(--ink);
+    font-family: ui-rounded, "SF Pro Rounded", "Nunito", system-ui, sans-serif;
+    display:flex; flex-direction:column; align-items:center; justify-content:center;
+    min-height:100svh; overflow:hidden; user-select:none; -webkit-user-select:none;
+    padding: 24px 16px calc(24px + env(safe-area-inset-bottom));
+  }
+  h1 { font-size: clamp(1.6rem, 5.5vw, 2.6rem); font-weight: 700; margin: 0 0 .25em; text-align:center; letter-spacing:-.01em; }
+  .sub { color: var(--soft); margin: 0 0 1.2em; font-size: clamp(1rem, 3.5vw, 1.15rem); text-align:center; }
+  #stage { position:relative; width:min(420px, 88vw); aspect-ratio: 1 / 1; touch-action:none; cursor: grab; }
+  #stage:active { cursor: grabbing; }
+  svg { width:100%; height:100%; overflow:visible; }
+  #cat { transform-origin: 200px 330px; transition: transform .25s ease; }
+  #stage.petting #cat { transform: scale(1.02, .98); }
+  #tail { transform-origin: 300px 330px; animation: wag 2.4s ease-in-out infinite; }
+  #stage.petting #tail { animation-duration: .9s; }
+  @keyframes wag { 0%,100% { transform: rotate(-6deg); } 50% { transform: rotate(10deg); } }
+  #body { animation: breathe 3s ease-in-out infinite; transform-origin: 200px 330px; }
+  @keyframes breathe { 0%,100% { transform: scaleY(1); } 50% { transform: scaleY(1.025); } }
+  .eye-open { transition: opacity .15s; }
+  .eye-closed { opacity:0; transition: opacity .15s; }
+  #stage.petting .eye-open, #stage.blink .eye-open { opacity:0; }
+  #stage.petting .eye-closed, #stage.blink .eye-closed { opacity:1; }
+  .blush { opacity:.35; transition: opacity .3s; }
+  #stage.petting .blush { opacity:.85; }
+  .heart {
+    position:absolute; pointer-events:none; font-size: 22px; color: #e8577a;
+    animation: float 1.4s ease-out forwards;
+  }
+  @keyframes float { from { transform: translate(-50%, 0) scale(.6); opacity:1; } to { transform: translate(calc(-50% + var(--dx)), -110px) scale(1.2); opacity:0; } }
+  .purr { position:absolute; top: 6%; right: 2%; font-size: 1rem; color: var(--soft); opacity:0; transition: opacity .3s; font-style: italic; }
+  #stage.petting .purr { opacity:1; }
+  #count { margin-top: 1em; color: var(--soft); font-variant-numeric: tabular-nums; min-height: 1.4em; text-align:center; }
+  #note { margin-top: .4em; min-height: 1.6em; font-size: 1.1rem; text-align:center; opacity:0; transition: opacity .8s; }
+  #note.show { opacity:1; }
+  #sound {
+    position:fixed; top: calc(12px + env(safe-area-inset-top)); right: 12px; border:0; background: #fff8; border-radius: 999px;
+    padding: 8px 12px; font: inherit; color: var(--ink); cursor:pointer; box-shadow: 0 1px 4px #0001;
+  }
+  @media (prefers-reduced-motion: reduce) { #tail, #body { animation: none; } }
+</style>
+</head>
+<body>
+  <button id="sound" aria-label="toggle purring sound">🔈 purr: off</button>
+  <h1>hey, so… i think you like cats</h1>
+  <p class="sub">go on, pet her (click &amp; drag, or rub with your finger)</p>
+
+  <div id="stage" aria-label="a cat you can pet" role="img">
+    <svg viewBox="0 0 400 400" aria-hidden="true">
+      <ellipse cx="200" cy="372" rx="130" ry="14" fill="#0000000d"/>
+      <g id="tail">
+        <path d="M290 330 C 360 320, 370 250, 340 220 C 330 210, 318 220, 326 232 C 346 262, 335 300, 285 312 Z" fill="var(--fur)" stroke="var(--fur-dark)" stroke-width="3" stroke-linejoin="round"/>
+      </g>
+      <g id="cat">
+        <g id="body">
+          <path d="M110 360 C 95 300, 120 220, 200 215 C 280 220, 305 300, 290 360 Z" fill="var(--fur)" stroke="var(--fur-dark)" stroke-width="3"/>
+          <path d="M165 360 C 160 300, 175 260, 200 258 C 225 260, 240 300, 235 360 Z" fill="#fff4e6"/>
+          <ellipse cx="160" cy="362" rx="24" ry="12" fill="#fff4e6" stroke="var(--fur-dark)" stroke-width="3"/>
+          <ellipse cx="240" cy="362" rx="24" ry="12" fill="#fff4e6" stroke="var(--fur-dark)" stroke-width="3"/>
+        </g>
+        <g id="head">
+          <path d="M112 120 L 120 40 L 175 88 Z" fill="var(--fur)" stroke="var(--fur-dark)" stroke-width="3" stroke-linejoin="round"/>
+          <path d="M288 120 L 280 40 L 225 88 Z" fill="var(--fur)" stroke="var(--fur-dark)" stroke-width="3" stroke-linejoin="round"/>
+          <path d="M127 105 L 131 62 L 160 88 Z" fill="var(--pink)"/>
+          <path d="M273 105 L 269 62 L 240 88 Z" fill="var(--pink)"/>
+          <ellipse cx="200" cy="155" rx="105" ry="88" fill="var(--fur)" stroke="var(--fur-dark)" stroke-width="3"/>
+          <path d="M185 72 Q 200 95 215 72" fill="none" stroke="var(--fur-dark)" stroke-width="4" stroke-linecap="round"/>
+          <path d="M170 76 Q 180 92 186 82" fill="none" stroke="var(--fur-dark)" stroke-width="4" stroke-linecap="round"/>
+          <path d="M230 76 Q 220 92 214 82" fill="none" stroke="var(--fur-dark)" stroke-width="4" stroke-linecap="round"/>
+          <g class="eye-open">
+            <ellipse cx="160" cy="150" rx="13" ry="17" fill="var(--ink)"/>
+            <ellipse cx="240" cy="150" rx="13" ry="17" fill="var(--ink)"/>
+            <circle cx="165" cy="144" r="5" fill="#fff"/>
+            <circle cx="245" cy="144" r="5" fill="#fff"/>
+          </g>
+          <g class="eye-closed" fill="none" stroke="var(--ink)" stroke-width="5" stroke-linecap="round">
+            <path d="M146 152 Q 160 166 174 152"/>
+            <path d="M226 152 Q 240 166 254 152"/>
+          </g>
+          <ellipse class="blush" cx="135" cy="185" rx="16" ry="9" fill="var(--pink)"/>
+          <ellipse class="blush" cx="265" cy="185" rx="16" ry="9" fill="var(--pink)"/>
+          <path d="M193 175 L 207 175 L 200 184 Z" fill="#e8798f"/>
+          <path d="M200 184 Q 192 196 182 190 M200 184 Q 208 196 218 190" fill="none" stroke="var(--ink)" stroke-width="3" stroke-linecap="round"/>
+          <g stroke="var(--fur-dark)" stroke-width="2.5" stroke-linecap="round">
+            <path d="M110 172 L 60 164"/><path d="M110 182 L 62 188"/>
+            <path d="M290 172 L 340 164"/><path d="M290 182 L 338 188"/>
+          </g>
+        </g>
+      </g>
+    </svg>
+    <span class="purr">prrr…</span>
+  </div>
+
+  <div id="count"></div>
+  <div id="note"></div>
+
+<script>
+(() => {
+  const stage = document.getElementById('stage');
+  const countEl = document.getElementById('count');
+  const noteEl = document.getElementById('note');
+  const soundBtn = document.getElementById('sound');
+
+  let pets = 0, distance = 0, last = null, down = false, idleTimer = null;
+  let soundOn = false, ctx = null, purrGain = null;
+
+  const notes = {
+    10: "she's purring. that means she likes you",
+    30: "okay she's fully melted now",
+    60: "fun fact: she was made for you ♡",
+    100: "100 pets. she says you can stay forever",
+  };
+
+  function render() {
+    countEl.textContent = pets ? `${pets} pet${pets === 1 ? '' : 's'}` : '';
+    if (notes[pets]) { noteEl.textContent = notes[pets]; noteEl.classList.add('show'); }
+  }
+
+  function heart(x, y) {
+    const r = stage.getBoundingClientRect();
+    const h = document.createElement('span');
+    h.className = 'heart';
+    h.textContent = Math.random() < .8 ? '♥' : '✿';
+    h.style.left = (x - r.left) + 'px';
+    h.style.top = (y - r.top) + 'px';
+    h.style.setProperty('--dx', (Math.random() * 60 - 30) + 'px');
+    stage.appendChild(h);
+    setTimeout(() => h.remove(), 1400);
+  }
+
+  function startPurr() {
+    if (!soundOn) return;
+    if (!ctx) {
+      ctx = new (window.AudioContext || window.webkitAudioContext)();
+      // low rumble: brown-ish noise through a lowpass, amplitude-modulated ~25Hz like a real purr
+      const buf = ctx.createBuffer(1, ctx.sampleRate * 2, ctx.sampleRate);
+      const d = buf.getChannelData(0); let lastV = 0;
+      for (let i = 0; i < d.length; i++) { lastV = (lastV + 0.02 * (Math.random() * 2 - 1)) / 1.02; d[i] = lastV * 3.5; }
+      const src = ctx.createBufferSource(); src.buffer = buf; src.loop = true;
+      const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 180;
+      const am = ctx.createGain(); am.gain.value = 0.5;
+      const lfo = ctx.createOscillator(); lfo.frequency.value = 24;
+      const lfoGain = ctx.createGain(); lfoGain.gain.value = 0.5;
+      lfo.connect(lfoGain).connect(am.gain);
+      purrGain = ctx.createGain(); purrGain.gain.value = 0;
+      src.connect(lp).connect(am).connect(purrGain).connect(ctx.destination);
+      src.start(); lfo.start();
+    }
+    ctx.resume();
+    purrGain.gain.setTargetAtTime(0.9, ctx.currentTime, 0.15);
+  }
+  function stopPurr() { if (purrGain) purrGain.gain.setTargetAtTime(0, ctx.currentTime, 0.3); }
+
+  function setPetting(on) {
+    stage.classList.toggle('petting', on);
+    on ? startPurr() : stopPurr();
+  }
+
+  stage.addEventListener('pointerdown', e => {
+    down = true; last = { x: e.clientX, y: e.clientY };
+    stage.setPointerCapture(e.pointerId);
+  });
+  stage.addEventListener('pointermove', e => {
+    if (!down) return;
+    const dx = e.clientX - last.x, dy = e.clientY - last.y;
+    distance += Math.hypot(dx, dy);
+    last = { x: e.clientX, y: e.clientY };
+    setPetting(true);
+    clearTimeout(idleTimer);
+    idleTimer = setTimeout(() => setPetting(false), 350);
+    if (distance > 90) {           // one "pet" ≈ one gentle stroke
+      distance = 0; pets++;
+      heart(e.clientX, e.clientY);
+      if (navigator.vibrate) navigator.vibrate(8);
+      render();
+    }
+  });
+  const end = () => { down = false; clearTimeout(idleTimer); setPetting(false); };
+  stage.addEventListener('pointerup', end);
+  stage.addEventListener('pointercancel', end);
+
+  // a quick tap still gets a little love
+  stage.addEventListener('click', e => { if (distance < 5) heart(e.clientX, e.clientY); });
+
+  soundBtn.addEventListener('click', () => {
+    soundOn = !soundOn;
+    soundBtn.textContent = soundOn ? '🔊 purr: on' : '🔈 purr: off';
+    if (!soundOn) stopPurr();
+  });
+
+  // idle blinking
+  (function blink() {
+    setTimeout(() => {
+      if (!stage.classList.contains('petting')) {
+        stage.classList.add('blink');
+        setTimeout(() => stage.classList.remove('blink'), 160);
+      }
+      blink();
+    }, 2500 + Math.random() * 3000);
+  })();
+})();
+</script>
+</body>
+</html>
