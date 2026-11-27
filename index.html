@@ -3,213 +3,440 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#fbf5ec">
+<meta name="theme-color" content="#f6efe4">
 <title>hey, so… i think you like cats</title>
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%90%B1%3C/text%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%90%88%3C/text%3E%3C/svg%3E">
+<script>
+  // pick the theme before first paint: ?theme= wins, then saved choice, then the system setting
+  (() => {
+    let saved; try { saved = localStorage.getItem('pet-cat-theme'); } catch {}
+    const asked = new URLSearchParams(location.search).get('theme');
+    const sys = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+    const t = [asked, saved].find(v => v === 'light' || v === 'dark') || sys;
+    document.documentElement.dataset.theme = t;
+  })();
+</script>
 <style>
-  :root { --bg:#fbf5ec; --ink:#453327; --soft:#a08a78; --pink:#f4a6b8; --fur:#f2b880; --fur-dark:#d98f52; }
+  :root {
+    --bg: #f6efe4; --ink: #3e3128; --soft: #9a8574; --card: #fffaf3; --shadow: 0 20px 50px -20px #6b4b2f55;
+    color-scheme: light;
+  }
+  [data-theme="dark"] {
+    --bg: #0f1520; --ink: #e9e2d6; --soft: #8c96a8; --card: #161e2c; --shadow: 0 20px 60px -20px #000c;
+    color-scheme: dark;
+  }
   * { box-sizing: border-box; }
-  html, body { margin:0; height:100%; }
+  html, body { margin: 0; min-height: 100%; }
   body {
     background: var(--bg); color: var(--ink);
     font-family: ui-rounded, "SF Pro Rounded", "Nunito", system-ui, sans-serif;
-    display:flex; flex-direction:column; align-items:center; justify-content:center;
-    min-height:100svh; overflow:hidden; user-select:none; -webkit-user-select:none;
-    padding: 24px 16px calc(24px + env(safe-area-inset-bottom));
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    min-height: 100svh; padding: 56px 14px calc(28px + env(safe-area-inset-bottom));
+    transition: background-color .8s ease, color .8s ease;
+    -webkit-tap-highlight-color: transparent;
   }
-  h1 { font-size: clamp(1.6rem, 5.5vw, 2.6rem); font-weight: 700; margin: 0 0 .25em; text-align:center; letter-spacing:-.01em; }
-  .sub { color: var(--soft); margin: 0 0 1.2em; font-size: clamp(1rem, 3.5vw, 1.15rem); text-align:center; }
-  #stage { position:relative; width:min(420px, 88vw); aspect-ratio: 1 / 1; touch-action:none; cursor: grab; }
-  #stage:active { cursor: grabbing; }
-  svg { width:100%; height:100%; overflow:visible; }
-  #cat { transform-origin: 200px 330px; transition: transform .25s ease; }
-  #stage.petting #cat { transform: scale(1.02, .98); }
-  #tail { transform-origin: 300px 330px; animation: wag 2.4s ease-in-out infinite; }
-  #stage.petting #tail { animation-duration: .9s; }
-  @keyframes wag { 0%,100% { transform: rotate(-6deg); } 50% { transform: rotate(10deg); } }
-  #body { animation: breathe 3s ease-in-out infinite; transform-origin: 200px 330px; }
-  @keyframes breathe { 0%,100% { transform: scaleY(1); } 50% { transform: scaleY(1.025); } }
-  .eye-open { transition: opacity .15s; }
-  .eye-closed { opacity:0; transition: opacity .15s; }
-  #stage.petting .eye-open, #stage.blink .eye-open { opacity:0; }
-  #stage.petting .eye-closed, #stage.blink .eye-closed { opacity:1; }
-  .blush { opacity:.35; transition: opacity .3s; }
-  #stage.petting .blush { opacity:.85; }
-  .heart {
-    position:absolute; pointer-events:none; font-size: 22px; color: #e8577a;
-    animation: float 1.4s ease-out forwards;
+  /* soft stars at night */
+  body::before {
+    content: ""; position: fixed; inset: 0; pointer-events: none; opacity: 0; transition: opacity 1.2s;
+    background-image:
+      radial-gradient(1.5px 1.5px at 12% 18%, #fff9 50%, transparent),
+      radial-gradient(1px 1px at 28% 8%, #fff7 50%, transparent),
+      radial-gradient(1.5px 1.5px at 72% 14%, #fff8 50%, transparent),
+      radial-gradient(1px 1px at 88% 30%, #fff6 50%, transparent),
+      radial-gradient(1px 1px at 52% 6%, #fff7 50%, transparent),
+      radial-gradient(1.2px 1.2px at 6% 64%, #fff5 50%, transparent),
+      radial-gradient(1px 1px at 94% 78%, #fff5 50%, transparent);
   }
-  @keyframes float { from { transform: translate(-50%, 0) scale(.6); opacity:1; } to { transform: translate(calc(-50% + var(--dx)), -110px) scale(1.2); opacity:0; } }
-  .purr { position:absolute; top: 6%; right: 2%; font-size: 1rem; color: var(--soft); opacity:0; transition: opacity .3s; font-style: italic; }
-  #stage.petting .purr { opacity:1; }
-  #count { margin-top: 1em; color: var(--soft); font-variant-numeric: tabular-nums; min-height: 1.4em; text-align:center; }
-  #note { margin-top: .4em; min-height: 1.6em; font-size: 1.1rem; text-align:center; opacity:0; transition: opacity .8s; }
-  #note.show { opacity:1; }
-  #sound {
-    position:fixed; top: calc(12px + env(safe-area-inset-top)); right: 12px; border:0; background: #fff8; border-radius: 999px;
-    padding: 8px 12px; font: inherit; color: var(--ink); cursor:pointer; box-shadow: 0 1px 4px #0001;
+  [data-theme="dark"] body::before { opacity: 1; }
+
+  h1 { font-size: clamp(1.55rem, 5.4vw, 2.5rem); font-weight: 700; margin: 0 0 .3em; text-align: center; letter-spacing: -.01em; }
+  .sub { color: var(--soft); margin: 0 0 1.3em; font-size: clamp(.98rem, 3.4vw, 1.12rem); text-align: center; }
+
+  #frame {
+    position: relative; width: min(1100px, 100%);
+    border-radius: 22px; overflow: hidden; background: var(--card);
+    box-shadow: var(--shadow); transition: box-shadow .8s;
+    aspect-ratio: 2.354; touch-action: none; cursor: grab;
   }
-  @media (prefers-reduced-motion: reduce) { #tail, #body { animation: none; } }
+  @media (max-aspect-ratio: 1/1) { #frame { aspect-ratio: 1.9; border-radius: 16px; } }
+  #frame.down { cursor: grabbing; }
+  #frame canvas, #frame img.fallback { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+  #frame img.fallback { object-fit: cover; }
+
+  #status { margin-top: 1.1em; min-height: 1.5em; color: var(--soft); text-align: center; font-size: 1.02rem; transition: color .4s; }
+  #status.warm { color: #d9825b; }
+  [data-theme="dark"] #status.warm { color: #f0b27a; }
+  #count { margin-top: .2em; color: var(--soft); font-variant-numeric: tabular-nums; min-height: 1.3em; font-size: .92rem; opacity: .85; }
+  #note { margin-top: .6em; min-height: 1.6em; font-size: 1.12rem; text-align: center; opacity: 0; transform: translateY(4px); transition: opacity .9s, transform .9s; }
+  #note.show { opacity: 1; transform: none; }
+
+  .controls { position: fixed; top: calc(12px + env(safe-area-inset-top)); right: 12px; display: flex; gap: 8px; z-index: 5; }
+  .controls button {
+    border: 0; background: color-mix(in srgb, var(--card) 80%, transparent); color: var(--ink);
+    border-radius: 999px; padding: 8px 13px; font: inherit; font-size: .92rem; cursor: pointer;
+    box-shadow: 0 1px 6px #0002; backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
+  }
+  footer { margin-top: 2.2em; font-size: .75rem; color: var(--soft); opacity: .7; text-align: center; }
+  footer a { color: inherit; }
 </style>
 </head>
 <body>
-  <button id="sound" aria-label="toggle purring sound">🔈 purr: off</button>
-  <h1>hey, so… i think you like cats</h1>
-  <p class="sub">go on, pet her (click &amp; drag, or rub with your finger)</p>
-
-  <div id="stage" aria-label="a cat you can pet" role="img">
-    <svg viewBox="0 0 400 400" aria-hidden="true">
-      <ellipse cx="200" cy="372" rx="130" ry="14" fill="#0000000d"/>
-      <g id="tail">
-        <path d="M290 330 C 360 320, 370 250, 340 220 C 330 210, 318 220, 326 232 C 346 262, 335 300, 285 312 Z" fill="var(--fur)" stroke="var(--fur-dark)" stroke-width="3" stroke-linejoin="round"/>
-      </g>
-      <g id="cat">
-        <g id="body">
-          <path d="M110 360 C 95 300, 120 220, 200 215 C 280 220, 305 300, 290 360 Z" fill="var(--fur)" stroke="var(--fur-dark)" stroke-width="3"/>
-          <path d="M165 360 C 160 300, 175 260, 200 258 C 225 260, 240 300, 235 360 Z" fill="#fff4e6"/>
-          <ellipse cx="160" cy="362" rx="24" ry="12" fill="#fff4e6" stroke="var(--fur-dark)" stroke-width="3"/>
-          <ellipse cx="240" cy="362" rx="24" ry="12" fill="#fff4e6" stroke="var(--fur-dark)" stroke-width="3"/>
-        </g>
-        <g id="head">
-          <path d="M112 120 L 120 40 L 175 88 Z" fill="var(--fur)" stroke="var(--fur-dark)" stroke-width="3" stroke-linejoin="round"/>
-          <path d="M288 120 L 280 40 L 225 88 Z" fill="var(--fur)" stroke="var(--fur-dark)" stroke-width="3" stroke-linejoin="round"/>
-          <path d="M127 105 L 131 62 L 160 88 Z" fill="var(--pink)"/>
-          <path d="M273 105 L 269 62 L 240 88 Z" fill="var(--pink)"/>
-          <ellipse cx="200" cy="155" rx="105" ry="88" fill="var(--fur)" stroke="var(--fur-dark)" stroke-width="3"/>
-          <path d="M185 72 Q 200 95 215 72" fill="none" stroke="var(--fur-dark)" stroke-width="4" stroke-linecap="round"/>
-          <path d="M170 76 Q 180 92 186 82" fill="none" stroke="var(--fur-dark)" stroke-width="4" stroke-linecap="round"/>
-          <path d="M230 76 Q 220 92 214 82" fill="none" stroke="var(--fur-dark)" stroke-width="4" stroke-linecap="round"/>
-          <g class="eye-open">
-            <ellipse cx="160" cy="150" rx="13" ry="17" fill="var(--ink)"/>
-            <ellipse cx="240" cy="150" rx="13" ry="17" fill="var(--ink)"/>
-            <circle cx="165" cy="144" r="5" fill="#fff"/>
-            <circle cx="245" cy="144" r="5" fill="#fff"/>
-          </g>
-          <g class="eye-closed" fill="none" stroke="var(--ink)" stroke-width="5" stroke-linecap="round">
-            <path d="M146 152 Q 160 166 174 152"/>
-            <path d="M226 152 Q 240 166 254 152"/>
-          </g>
-          <ellipse class="blush" cx="135" cy="185" rx="16" ry="9" fill="var(--pink)"/>
-          <ellipse class="blush" cx="265" cy="185" rx="16" ry="9" fill="var(--pink)"/>
-          <path d="M193 175 L 207 175 L 200 184 Z" fill="#e8798f"/>
-          <path d="M200 184 Q 192 196 182 190 M200 184 Q 208 196 218 190" fill="none" stroke="var(--ink)" stroke-width="3" stroke-linecap="round"/>
-          <g stroke="var(--fur-dark)" stroke-width="2.5" stroke-linecap="round">
-            <path d="M110 172 L 60 164"/><path d="M110 182 L 62 188"/>
-            <path d="M290 172 L 340 164"/><path d="M290 182 L 338 188"/>
-          </g>
-        </g>
-      </g>
-    </svg>
-    <span class="purr">prrr…</span>
+  <div class="controls">
+    <button id="soundBtn" aria-label="toggle purring sound">🔊 sound on</button>
+    <button id="themeBtn" aria-label="toggle night mode">🌙</button>
   </div>
 
+  <h1>hey, so… i think you like cats</h1>
+  <p class="sub">she's napping. stroke her gently, head to tail ♡</p>
+
+  <div id="frame">
+    <canvas id="c" aria-label="a sleeping tabby cat you can pet" role="img"></canvas>
+  </div>
+
+  <div id="status">zzz…</div>
   <div id="count"></div>
   <div id="note"></div>
 
+  <footer>photo: Madhumitha Tamil, <a href="https://commons.wikimedia.org/wiki/File:Sleeping_cat_1.jpg" target="_blank" rel="noopener">CC0 via Wikimedia Commons</a></footer>
+
 <script>
 (() => {
-  const stage = document.getElementById('stage');
+  // ---------- photo geometry (pixels of cat.jpg, 1224×520) ----------
+  const IW = 1224, IH = 520;
+  // soft regions of the cat, as ellipses: [cx, cy, rx, ry]
+  const TORSO = [600, 268, 330, 78];
+  const HEAD  = [980, 258, 72, 70];
+  const EAR   = [987, 172, 38, 34];
+  const TAIL  = [150, 288, 160, 26];
+  const HINDS = [[240, 380, 48, 38], [325, 390, 40, 38], [340, 330, 90, 40]];
+  const FRONT = [[845, 410, 42, 48], [895, 370, 45, 42], [800, 330, 70, 45]];
+  const BELLY_Y = 338;   // breathing pivots around where she rests on the wall
+  const TAIL_BASE_X = 300;
+
+  const frame = document.getElementById('frame');
+  const canvas = document.getElementById('c');
+  const statusEl = document.getElementById('status');
   const countEl = document.getElementById('count');
   const noteEl = document.getElementById('note');
-  const soundBtn = document.getElementById('sound');
+  const soundBtn = document.getElementById('soundBtn');
+  const themeBtn = document.getElementById('themeBtn');
+  const root = document.documentElement;
 
-  let pets = 0, distance = 0, last = null, down = false, idleTimer = null;
-  let soundOn = false, ctx = null, purrGain = null;
+  // ---------- theme ----------
+  let nightTarget = root.dataset.theme === 'dark' ? 1 : 0, night = nightTarget;
+  function applyThemeUI() {
+    themeBtn.textContent = nightTarget ? '☀️' : '🌙';
+    document.querySelector('meta[name="theme-color"]').content = nightTarget ? '#0f1520' : '#f6efe4';
+  }
+  themeBtn.addEventListener('click', () => {
+    nightTarget = nightTarget ? 0 : 1;
+    root.dataset.theme = nightTarget ? 'dark' : 'light';
+    try { localStorage.setItem('pet-cat-theme', root.dataset.theme); } catch {}
+    applyThemeUI();
+  });
+  applyThemeUI();
+
+  // ---------- WebGL setup ----------
+  const gl = canvas.getContext('webgl', { antialias: true, premultipliedAlpha: false });
+  const img = new Image();
+  img.src = 'cat.jpg';
+  if (!gl) {
+    img.className = 'fallback'; frame.appendChild(img); canvas.remove();
+    statusEl.textContent = 'your browser can’t do the fancy fur, but she’s still cute';
+    return;
+  }
+
+  const vs = `
+    attribute vec2 aPos; attribute vec2 aUV; attribute float aShade;
+    uniform vec4 uView;
+    varying vec2 vUV; varying float vShade;
+    void main() {
+      vUV = aUV; vShade = aShade;
+      vec2 p = (aPos - uView.xy) / uView.zw;
+      gl_Position = vec4(p.x * 2.0 - 1.0, 1.0 - p.y * 2.0, 0.0, 1.0);
+    }`;
+  const fs = `
+    precision mediump float;
+    uniform sampler2D uTex; uniform float uNight; uniform vec2 uHand; uniform float uHandOn;
+    varying vec2 vUV; varying float vShade;
+    void main() {
+      vec3 c = texture2D(uTex, vUV).rgb;
+      c *= 1.0 + vShade;                                    // fur sheen / ruffle
+      vec2 p = vUV * vec2(${IW}.0, ${IH}.0);
+      // night: moonlit blue room with a warm lamp glowing over her
+      float lum = dot(c, vec3(0.299, 0.587, 0.114));
+      vec3 moon = mix(vec3(lum), c, 0.45) * vec3(0.30, 0.36, 0.55);
+      vec2 d = (p - vec2(860.0, 150.0)) / vec2(520.0, 360.0);
+      float lamp = exp(-dot(d, d) * 1.6);
+      vec3 nightCol = moon + c * vec3(0.95, 0.66, 0.40) * lamp * 0.85;
+      vec2 v = vUV - 0.5;
+      nightCol *= 1.0 - dot(v, v) * 1.5;
+      c = mix(c, nightCol, uNight);
+      // the faint warmth of a hand resting on her
+      vec2 h = (p - uHand) / 70.0;
+      c += vec3(0.05, 0.035, 0.02) * exp(-dot(h, h)) * uHandOn;
+      gl_FragColor = vec4(c, 1.0);
+    }`;
+  function shader(type, src) {
+    const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s);
+    if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s));
+    return s;
+  }
+  const prog = gl.createProgram();
+  gl.attachShader(prog, shader(gl.VERTEX_SHADER, vs));
+  gl.attachShader(prog, shader(gl.FRAGMENT_SHADER, fs));
+  gl.linkProgram(prog); gl.useProgram(prog);
+  const loc = n => gl.getUniformLocation(prog, n);
+  const uView = loc('uView'), uNight = loc('uNight'), uHand = loc('uHand'), uHandOn = loc('uHandOn');
+
+  // ---------- mesh ----------
+  const COLS = 110, ROWS = 48, N = COLS * ROWS;
+  const bx = new Float32Array(N), by = new Float32Array(N);
+  const dx = new Float32Array(N), dy = new Float32Array(N), vx = new Float32Array(N), vy = new Float32Array(N);
+  const shade = new Float32Array(N);
+  const mCat = new Float32Array(N), mTorso = new Float32Array(N), mEar = new Float32Array(N), mTail = new Float32Array(N), mHead = new Float32Array(N);
+  const pos = new Float32Array(N * 2), uv = new Float32Array(N * 2);
+
+  const ell = (x, y, e) => { const a = (x - e[0]) / e[2], b = (y - e[1]) / e[3]; return a * a + b * b; };
+  const soft = d => { const t = Math.min(1, Math.max(0, (1.35 - d) / 0.7)); return t * t * (3 - 2 * t); };
+
+  for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++) {
+    const i = r * COLS + c, x = c / (COLS - 1) * IW, y = r / (ROWS - 1) * IH;
+    bx[i] = x; by[i] = y; uv[i * 2] = x / IW; uv[i * 2 + 1] = y / IH;
+    const t = soft(ell(x, y, TORSO)), h = soft(ell(x, y, HEAD)), e = soft(ell(x, y, EAR)), tl = soft(ell(x, y, TAIL));
+    let legs = 0; for (const L of HINDS.concat(FRONT)) legs = Math.max(legs, soft(ell(x, y, L)));
+    mTorso[i] = t; mHead[i] = h; mEar[i] = e; mTail[i] = tl;
+    mCat[i] = Math.max(t, h, e, tl, legs * 0.6);
+  }
+  const idx = [];
+  for (let r = 0; r < ROWS - 1; r++) for (let c = 0; c < COLS - 1; c++) {
+    const a = r * COLS + c, b = a + 1, d = a + COLS, e = d + 1;
+    idx.push(a, d, b, b, d, e);
+  }
+  function buf(data, target = gl.ARRAY_BUFFER, usage = gl.STATIC_DRAW) {
+    const b = gl.createBuffer(); gl.bindBuffer(target, b); gl.bufferData(target, data, usage); return b;
+  }
+  const posBuf = buf(pos, gl.ARRAY_BUFFER, gl.DYNAMIC_DRAW);
+  const uvBuf = buf(uv);
+  const shadeBuf = buf(shade, gl.ARRAY_BUFFER, gl.DYNAMIC_DRAW);
+  buf(new Uint16Array(idx), gl.ELEMENT_ARRAY_BUFFER);
+  function attr(name, b, size) {
+    const l = gl.getAttribLocation(prog, name); gl.bindBuffer(gl.ARRAY_BUFFER, b);
+    gl.enableVertexAttribArray(l); gl.vertexAttribPointer(l, size, gl.FLOAT, false, 0, 0);
+  }
+  attr('aUV', uvBuf, 2);
+
+  const tex = gl.createTexture();
+  img.onload = () => {
+    gl.bindTexture(gl.TEXTURE_2D, tex);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, img);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+    ready = true;
+  };
+  let ready = false;
+
+  // which part of the photo is visible (narrow screens crop the empty right side)
+  let view = [0, 0, IW, IH];
+  function resize() {
+    const r = frame.getBoundingClientRect(), dpr = Math.min(devicePixelRatio || 1, 2);
+    canvas.width = Math.round(r.width * dpr); canvas.height = Math.round(r.height * dpr);
+    gl.viewport(0, 0, canvas.width, canvas.height);
+    const aspect = r.width / r.height, w = Math.min(IW, IH * aspect), h = w / aspect;
+    const cx = Math.min(IW - w / 2, Math.max(w / 2, 560));
+    view = [cx - w / 2, (IH - h) / 2, w, h];
+  }
+  new ResizeObserver(resize).observe(frame);
+  resize();
+
+  // ---------- her mood ----------
+  let content = 0;        // 0 asleep … 1 melted
+  let grumpy = 0;         // rises when petted against the fur
+  let earAng = 0, earVel = 0, tailAng = 0, tailVel = 0;
+  let pets = 0, strokeLen = 0;
+  let down = false, last = null, lastMove = 0, hand = [0, 0], handOn = 0;
 
   const notes = {
-    10: "she's purring. that means she likes you",
-    30: "okay she's fully melted now",
-    60: "fun fact: she was made for you ♡",
-    100: "100 pets. she says you can stay forever",
+    5:   "she noticed you. her ear just did a thing",
+    15:  "she's purring now. that means she trusts you",
+    40:  "okay she's fully melted",
+    80:  "fun fact: she was made just for you ♡",
+    150: "150 pets. she says you can stay forever",
   };
 
-  function render() {
-    countEl.textContent = pets ? `${pets} pet${pets === 1 ? '' : 's'}` : '';
-    if (notes[pets]) { noteEl.textContent = notes[pets]; noteEl.classList.add('show'); }
+  function toImage(e) {
+    const r = canvas.getBoundingClientRect();
+    return [view[0] + (e.clientX - r.left) / r.width * view[2], view[1] + (e.clientY - r.top) / r.height * view[3]];
+  }
+  function maskAt(x, y) {
+    let m = Math.max(soft(ell(x, y, TORSO)), soft(ell(x, y, HEAD)), soft(ell(x, y, TAIL)) * .8);
+    return m;
   }
 
-  function heart(x, y) {
-    const r = stage.getBoundingClientRect();
-    const h = document.createElement('span');
-    h.className = 'heart';
-    h.textContent = Math.random() < .8 ? '♥' : '✿';
-    h.style.left = (x - r.left) + 'px';
-    h.style.top = (y - r.top) + 'px';
-    h.style.setProperty('--dx', (Math.random() * 60 - 30) + 'px');
-    stage.appendChild(h);
-    setTimeout(() => h.remove(), 1400);
-  }
+  function stroke(p, q, t) {
+    const mx = q[0] - p[0], my = q[1] - p[1], len = Math.hypot(mx, my);
+    if (len < 0.5) return;
+    const onCat = maskAt(q[0], q[1]);
+    hand = q;
+    if (onCat < 0.15) return;
 
-  function startPurr() {
-    if (!soundOn) return;
-    if (!ctx) {
-      ctx = new (window.AudioContext || window.webkitAudioContext)();
-      // low rumble: brown-ish noise through a lowpass, amplitude-modulated ~25Hz like a real purr
-      const buf = ctx.createBuffer(1, ctx.sampleRate * 2, ctx.sampleRate);
-      const d = buf.getChannelData(0); let lastV = 0;
-      for (let i = 0; i < d.length; i++) { lastV = (lastV + 0.02 * (Math.random() * 2 - 1)) / 1.02; d[i] = lastV * 3.5; }
-      const src = ctx.createBufferSource(); src.buffer = buf; src.loop = true;
-      const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 180;
-      const am = ctx.createGain(); am.gain.value = 0.5;
-      const lfo = ctx.createOscillator(); lfo.frequency.value = 24;
-      const lfoGain = ctx.createGain(); lfoGain.gain.value = 0.5;
-      lfo.connect(lfoGain).connect(am.gain);
-      purrGain = ctx.createGain(); purrGain.gain.value = 0;
-      src.connect(lp).connect(am).connect(purrGain).connect(ctx.destination);
-      src.start(); lfo.start();
+    // fur lies head → tail, so a leftward stroke goes with it
+    const along = -mx / len;
+    const withFur = along > -0.35, against = along < -0.6;
+    const onHead = soft(ell(q[0], q[1], HEAD)) > .4;
+
+    const R = 95, R2 = R * R, push = 0.16;
+    for (let i = 0; i < N; i++) {
+      const ddx = bx[i] - q[0], ddy = by[i] - q[1], d2 = ddx * ddx + ddy * ddy;
+      if (d2 > R2 || mCat[i] < .02) continue;
+      let f = 1 - d2 / R2; f = f * f * mCat[i];
+      vx[i] += mx * push * f; vy[i] += my * push * f * 0.6;
+      if (withFur) shade[i] = Math.min(.16, shade[i] + .035 * f);   // smoothed fur catches the light
+      else if (against) { shade[i] = Math.max(-.14, shade[i] - .045 * f); vy[i] += (Math.random() - .5) * 1.4 * f; }
     }
-    ctx.resume();
-    purrGain.gain.setTargetAtTime(0.9, ctx.currentTime, 0.15);
-  }
-  function stopPurr() { if (purrGain) purrGain.gain.setTargetAtTime(0, ctx.currentTime, 0.3); }
 
-  function setPetting(on) {
-    stage.classList.toggle('petting', on);
-    on ? startPurr() : stopPurr();
-  }
-
-  stage.addEventListener('pointerdown', e => {
-    down = true; last = { x: e.clientX, y: e.clientY };
-    stage.setPointerCapture(e.pointerId);
-  });
-  stage.addEventListener('pointermove', e => {
-    if (!down) return;
-    const dx = e.clientX - last.x, dy = e.clientY - last.y;
-    distance += Math.hypot(dx, dy);
-    last = { x: e.clientX, y: e.clientY };
-    setPetting(true);
-    clearTimeout(idleTimer);
-    idleTimer = setTimeout(() => setPetting(false), 350);
-    if (distance > 90) {           // one "pet" ≈ one gentle stroke
-      distance = 0; pets++;
-      heart(e.clientX, e.clientY);
-      if (navigator.vibrate) navigator.vibrate(8);
-      render();
+    if (withFur) {
+      content = Math.min(1, content + len * (onHead ? 0.0011 : 0.0007));
+      grumpy = Math.max(0, grumpy - len * 0.001);
+      strokeLen += len;
+      if (strokeLen > 240) { strokeLen = 0; pets++; onPet(); }
+      if (onHead && Math.random() < 0.02) earVel -= 0.05;          // ear flick from a scritch
+    } else if (against) {
+      grumpy = Math.min(1, grumpy + len * 0.0025);
+      content = Math.max(0, content - len * 0.0006);
+      if (grumpy > .35 && Math.random() < .06) tailVel += (Math.random() < .5 ? -1 : 1) * 0.09;
+      if (grumpy > .5) earAng = Math.max(earAng - 0.01, -0.25);       // ears go back a little
     }
+  }
+
+  function onPet() {
+    countEl.textContent = `${pets} pet${pets === 1 ? '' : 's'}`;
+    if (notes[pets]) { noteEl.classList.remove('show'); void noteEl.offsetWidth; noteEl.textContent = notes[pets]; noteEl.classList.add('show'); }
+    if (pets === 5) earVel -= 0.08;
+  }
+
+  frame.addEventListener('pointerdown', e => {
+    down = true; frame.classList.add('down'); last = toImage(e); hand = last;
+    frame.setPointerCapture(e.pointerId);
+    startAudio();
   });
-  const end = () => { down = false; clearTimeout(idleTimer); setPetting(false); };
-  stage.addEventListener('pointerup', end);
-  stage.addEventListener('pointercancel', end);
+  frame.addEventListener('pointermove', e => {
+    const p = toImage(e);
+    if (down && last) { stroke(last, p, performance.now()); lastMove = performance.now(); }
+    last = p;
+    if (!down) hand = p;
+  });
+  const end = () => { down = false; frame.classList.remove('down'); };
+  frame.addEventListener('pointerup', end);
+  frame.addEventListener('pointercancel', end);
+  frame.addEventListener('pointerleave', () => { if (!down) handOn = 0; });
 
-  // a quick tap still gets a little love
-  stage.addEventListener('click', e => { if (distance < 5) heart(e.clientX, e.clientY); });
-
+  // ---------- purr (synthesised, no audio files) ----------
+  let soundOn = true, ac = null, purrGain = null, lastBuzz = 0;
   soundBtn.addEventListener('click', () => {
-    soundOn = !soundOn;
-    soundBtn.textContent = soundOn ? '🔊 purr: on' : '🔈 purr: off';
-    if (!soundOn) stopPurr();
+    soundOn = !soundOn; soundBtn.textContent = soundOn ? '🔊 sound on' : '🔈 sound off';
+    if (soundOn) startAudio();
   });
+  function startAudio() {
+    if (!soundOn) return;
+    if (!ac) {
+      const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
+      ac = new AC();
+      const len = ac.sampleRate * 2, b = ac.createBuffer(1, len, ac.sampleRate), d = b.getChannelData(0);
+      let brown = 0;
+      for (let i = 0; i < len; i++) { brown = (brown + 0.04 * (Math.random() * 2 - 1)) * 0.985; d[i] = brown * 4 + (Math.random() * 2 - 1) * 0.05; }
+      const noise = ac.createBufferSource(); noise.buffer = b; noise.loop = true;
+      const bp = ac.createBiquadFilter(); bp.type = 'lowpass'; bp.frequency.value = 420; bp.Q.value = 0.8;
+      const hp = ac.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 45;
+      // a purr is ~25 tiny pulses a second…
+      const pulse = ac.createGain(); pulse.gain.value = 0.55;
+      const lfo = ac.createOscillator(); lfo.frequency.value = 25.5;
+      const lfoAmt = ac.createGain(); lfoAmt.gain.value = 0.5; lfo.connect(lfoAmt).connect(pulse.gain);
+      // …riding on slow breathing, louder on the out-breath
+      const breath = ac.createGain(); breath.gain.value = 0.62;
+      const blfo = ac.createOscillator(); blfo.frequency.value = 0.42;
+      const bAmt = ac.createGain(); bAmt.gain.value = 0.38; blfo.connect(bAmt).connect(breath.gain);
+      purrGain = ac.createGain(); purrGain.gain.value = 0;
+      noise.connect(hp).connect(bp).connect(pulse).connect(breath).connect(purrGain).connect(ac.destination);
+      noise.start(); lfo.start(); blfo.start();
+    }
+    if (ac.state !== 'running') ac.resume();
+  }
 
-  // idle blinking
-  (function blink() {
-    setTimeout(() => {
-      if (!stage.classList.contains('petting')) {
-        stage.classList.add('blink');
-        setTimeout(() => stage.classList.remove('blink'), 160);
-      }
-      blink();
-    }, 2500 + Math.random() * 3000);
-  })();
+  // ---------- animation ----------
+  let prev = performance.now(), t0 = prev, nextEarTwitch = prev + 4000, nextTailFlick = prev + 9000, audioTick = 0;
+  function frameLoop(now) {
+    const dt = Math.min(3, (now - prev) / 16.67); prev = now;
+    const t = (now - t0) / 1000;
+    const petting = down && now - lastMove < 180;
+
+    // mood drifts back toward sleep when you stop
+    if (!petting) { content = Math.max(0, content - 0.0009 * dt); grumpy = Math.max(0, grumpy - 0.004 * dt); }
+    night += (nightTarget - night) * 0.05 * dt;
+    handOn += ((down ? 1 : 0) - handOn) * 0.15 * dt;
+
+    // little involuntary twitches, like a real napping cat
+    if (now > nextEarTwitch) { earVel -= 0.04 + Math.random() * 0.05; nextEarTwitch = now + 3500 + Math.random() * 9000; }
+    if (now > nextTailFlick) { tailVel += (Math.random() - .5) * 0.07; nextTailFlick = now + 6000 + Math.random() * 12000; }
+    earVel += (-0.09 * earAng) * dt; earVel *= Math.pow(0.82, dt); earAng += earVel * dt;
+    const tailRest = Math.sin(t * 0.8) * 0.08 * content;           // lazy content sway
+    tailVel += (-0.025 * (tailAng - tailRest)) * dt; tailVel *= Math.pow(0.93, dt); tailAng += tailVel * dt;
+
+    // slow breathing; a bit deeper as she relaxes; a faint purr shiver
+    const breathe = Math.sin(t * Math.PI * 2 / (3.6 - content * 0.6)) * (0.016 + content * 0.008);
+    const shiver = content > .25 ? (Math.random() - .5) * 0.45 * content : 0;
+
+    const K = 0.07, damp = Math.pow(0.84, dt);
+    for (let i = 0; i < N; i++) {
+      vx[i] += -K * dx[i] * dt; vy[i] += -K * dy[i] * dt; vx[i] *= damp; vy[i] *= damp;
+      dx[i] = Math.max(-16, Math.min(16, dx[i] + vx[i] * dt));
+      dy[i] = Math.max(-12, Math.min(12, dy[i] + vy[i] * dt));
+      shade[i] *= Math.pow(0.975, dt);
+
+      let x = bx[i] + dx[i], y = by[i] + dy[i];
+      const bodyish = mTorso[i] + mHead[i] * 0.4;
+      if (bodyish > 0) y += (by[i] - BELLY_Y) * breathe * bodyish + shiver * mCat[i];
+      if (mEar[i] > 0) { const lever = Math.max(0, 205 - by[i]); x += earAng * lever * mEar[i]; y += Math.abs(earAng) * lever * 0.25 * mEar[i]; }
+      if (mTail[i] > 0 && bx[i] < TAIL_BASE_X) { const k = (TAIL_BASE_X - bx[i]) / TAIL_BASE_X; y += tailAng * k * k * 60 * mTail[i]; }
+      pos[i * 2] = x; pos[i * 2 + 1] = y;
+    }
+
+    if (ready) {
+      gl.bindBuffer(gl.ARRAY_BUFFER, posBuf); gl.bufferSubData(gl.ARRAY_BUFFER, 0, pos); attr('aPos', posBuf, 2);
+      gl.bindBuffer(gl.ARRAY_BUFFER, shadeBuf); gl.bufferSubData(gl.ARRAY_BUFFER, 0, shade); attr('aShade', shadeBuf, 1);
+      gl.uniform4f(uView, view[0], view[1], view[2], view[3]);
+      gl.uniform1f(uNight, night);
+      gl.uniform2f(uHand, hand[0], hand[1]);
+      gl.uniform1f(uHandOn, handOn);
+      gl.clearColor(0, 0, 0, 1); gl.clear(gl.COLOR_BUFFER_BIT);
+      gl.drawElements(gl.TRIANGLES, idx.length, gl.UNSIGNED_SHORT, 0);
+    }
+
+    // sound + phone buzz follow her mood
+    if (purrGain && now - audioTick > 90) {
+      audioTick = now;
+      const target = soundOn ? Math.max(0, (content - 0.12) / 0.88) * 0.9 : 0;
+      purrGain.gain.setTargetAtTime(target, ac.currentTime, 0.25);
+    }
+    if (petting && content > .35 && navigator.vibrate && now - lastBuzz > 750) {
+      lastBuzz = now; navigator.vibrate([8, 32, 8, 32, 8, 32, 8]);
+    }
+
+    // what she's feeling
+    let s, warm = false;
+    if (grumpy > .45) s = "mrrp?! other way, with the fur 😾";
+    else if (content > .75) { s = "purring loudly. completely melted"; warm = true; }
+    else if (content > .4) { s = "purrrrr…"; warm = true; }
+    else if (content > .12) s = "she's waking up a little. keep going";
+    else s = night > .5 ? "zzz… asleep under the lamp" : "zzz…";
+    if (statusEl.textContent !== s) statusEl.textContent = s;
+    statusEl.classList.toggle('warm', warm);
+
+    requestAnimationFrame(frameLoop);
+  }
+  requestAnimationFrame(frameLoop);
 })();
 </script>
 </body>
